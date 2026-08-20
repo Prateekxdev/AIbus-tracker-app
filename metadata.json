@@ -1,0 +1,6 @@
+{
+  "name": "BusTrack - Tier 2/3 City Transit",
+  "description": "Real-time public bus tracking, route schedules, live GPS movement simulation, and commuter arrival ETA dashboard for Indian cities.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

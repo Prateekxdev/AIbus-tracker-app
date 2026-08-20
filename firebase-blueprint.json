@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "City": {
+      "title": "City",
+      "description": "Transit city jurisdiction (e.g. Indore, Jaipur, Bhopal, Coimbatore)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "City identifier" },
+        "name": { "type": "string", "description": "City name" },
+        "state": { "type": "string", "description": "State name" },
+        "centerLat": { "type": "number", "description": "Latitude coordinate" },
+        "centerLng": { "type": "number", "description": "Longitude coordinate" },
+        "zoom": { "type": "number", "description": "Default map zoom level" },
+        "transportAuthority": { "type": "string", "description": "Local city transport corporation" }
+      },
+      "required": ["id", "name", "state", "centerLat", "centerLng"]
+    },
+    "Stop": {
+      "title": "Stop",
+      "description": "Bus stop or BRTS station with geo-coordinates and amenities",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique Stop ID" },
+        "cityId": { "type": "string", "description": "City identifier" },
+        "name": { "type": "string", "description": "Primary Stop name (English)" },
+        "localName": { "type": "string", "description": "Regional language name" },
+        "lat": { "type": "number", "description": "Latitude" },
+        "lng": { "type": "number", "description": "Longitude" },
+        "zone": { "type": "string", "description": "Urban corridor / Zone" },
+        "amenities": { "type": "array", "description": "List of station amenities" }
+      },
+      "required": ["id", "cityId", "name", "lat", "lng"]
+    },
+    "Route": {
+      "title": "Route",
+      "description": "Transit route schedule, ordered stop waypoints, and fare matrix",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique Route ID" },
+        "routeNumber": { "type": "string", "description": "Public route identifier (e.g. 101-A, BRTS-1)" },
+        "cityId": { "type": "string", "description": "City ID" },
+        "name": { "type": "string", "description": "Route corridor name" },
+        "type": { "type": "string", "description": "Transit category (BRTS, City Regular, EV Express)" },
+        "originStopId": { "type": "string", "description": "Starting terminal stop ID" },
+        "destinationStopId": { "type": "string", "description": "Ending terminal stop ID" },
+        "frequencyMins": { "type": "number", "description": "Average peak frequency in minutes" },
+        "operatingHours": { "type": "string", "description": "Operating window" },
+        "fareRange": { "type": "string", "description": "Standard fare bracket" },
+        "isPopular": { "type": "boolean", "description": "High-traffic commuter route indicator" },
+        "stops": { "type": "array", "description": "Ordered stops on this route" },
+        "pathCoordinates": { "type": "array", "description": "Waypoints coordinates for map polyline rendering" }
+      },
+      "required": ["id", "routeNumber", "cityId", "name", "originStopId", "destinationStopId"]
+    },
+    "Bus": {
+      "title": "Bus",
+      "description": "Fleet vehicle info, assigned route, capacity, and current driver info",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Vehicle internal ID" },
+        "busNumber": { "type": "string", "description": "RTO License plate number" },
+        "displayNumber": { "type": "string", "description": "Route sign board" },
+        "routeId": { "type": "string", "description": "Assigned route ID" },
+        "cityId": { "type": "string", "description": "City ID" },
+        "vehicleType": { "type": "string", "description": "Bus model type" },
+        "capacity": { "type": "number", "description": "Passenger seating + standing capacity" },
+        "currentOccupancy": { "type": "string", "description": "Crowd level (Low, Medium, High)" },
+        "occupancyPercent": { "type": "number", "description": "Percentage full" },
+        "status": { "type": "string", "description": "Operational status (on_time, delayed, approaching_stop)" },
+        "delayMinutes": { "type": "number", "description": "Delay in minutes" },
+        "driverName": { "type": "string", "description": "Assigned driver name" },
+        "lastUpdated": { "type": "number", "description": "Timestamp ms" }
+      },
+      "required": ["id", "busNumber", "displayNumber", "routeId", "cityId", "status"]
+    },
+    "BusLocation": {
+      "title": "BusLocation",
+      "description": "Real-time or simulated GPS telemetry packet from AIS-140 device or vehicle simulation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Location telemetry ID / bus ID" },
+        "busId": { "type": "string", "description": "Bus ID" },
+        "lat": { "type": "number", "description": "Current GPS Latitude" },
+        "lng": { "type": "number", "description": "Current GPS Longitude" },
+        "bearing": { "type": "number", "description": "Heading degrees 0-360" },
+        "speedKmh": { "type": "number", "description": "Current ground speed km/h" },
+        "timestamp": { "type": "number", "description": "Epoch timestamp in ms" },
+        "nextStopId": { "type": "string", "description": "Upcoming target stop ID" },
+        "nextStopName": { "type": "string", "description": "Upcoming target stop name" },
+        "etaNextStopSeconds": { "type": "number", "description": "Countdown ETA to next stop in seconds" },
+        "stopsRemaining": { "type": "number", "description": "Stops left on current trip" },
+        "currentStopIndex": { "type": "number", "description": "Current leg index on route" },
+        "simulated": { "type": "boolean", "description": "Flag indicating telemetry source" }
+      },
+      "required": ["id", "busId", "lat", "lng", "speedKmh", "timestamp", "nextStopName", "etaNextStopSeconds"]
+    }
+  },
+  "firestore": {
+    "/cities/{cityId}": {
+      "schema": "City",
+      "description": "Collection of supported transit cities"
+    },
+    "/stops/{stopId}": {
+      "schema": "Stop",
+      "description": "Collection of bus stops and BRTS stations"
+    },
+    "/routes/{routeId}": {
+      "schema": "Route",
+      "description": "Collection of public transit routes"
+    },
+    "/buses/{busId}": {
+      "schema": "Bus",
+      "description": "Collection of transit buses and status"
+    },
+    "/bus_locations/{busId}": {
+      "schema": "BusLocation",
+      "description": "Real-time live GPS telemetry streams for each active bus"
+    }
+  }
+}
